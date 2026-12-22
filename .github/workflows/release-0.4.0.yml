@@ -1,0 +1,59 @@
+name: Release v0.4.0
+
+# Publica a Release v0.4.0 com os binários já construídos e conferidos por
+# SHA-256. Roda no push deste arquivo (ou manualmente em Actions) e é
+# idempotente: se a release já existir, não faz nada.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-0.4.0.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APPIMAGE_SHA256: 5007624860bdf0af3c66fbbc88ce8e1f9105ca3c57c33900f43a5461eda83c1b
+      WINDOWS_SHA256: b40cb4cad7d56c17b342c7f19f7d22d7b54413462189fa18e837245d904404ba
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar e conferir os assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets && cd assets
+          curl -fL --retry 3 -o part0 "https://muse.ai/files/1296667110206185/1156095770583510/y8g9mmqxlpf9xpy5cn4ax27v/NinjaHeroesNewEra.AppImage.part0"
+          curl -fL --retry 3 -o part1 "https://muse.ai/files/1296667110206185/2281473566120090/q8y0k6dtczs0t6njrlxja491/NinjaHeroesNewEra.AppImage.part1"
+          curl -fL --retry 3 -o part2 "https://muse.ai/files/1296667110206185/1222415680207642/h9hkc2v8wvyrtzg884lkd0qq/NinjaHeroesNewEra.AppImage.part2"
+          cat part0 part1 part2 > NinjaHeroesNewEra-Linux-x86_64.AppImage
+          rm part0 part1 part2
+          curl -fL --retry 3 -o NinjaHeroesNewEra-Windows-0.4.0.zip "https://muse.ai/files/1296667110206185/1172090052462476/rhhc1sk4xhlojrbj4etm5wzx/NinjaHeroesNewEra-Windows-0.4.0.zip"
+          echo "$APPIMAGE_SHA256  NinjaHeroesNewEra-Linux-x86_64.AppImage" > NinjaHeroesNewEra-Linux-x86_64.AppImage.sha256
+          echo "$WINDOWS_SHA256  NinjaHeroesNewEra-Windows-0.4.0.zip" > NinjaHeroesNewEra-Windows-0.4.0.zip.sha256
+          sha256sum -c NinjaHeroesNewEra-Linux-x86_64.AppImage.sha256
+          sha256sum -c NinjaHeroesNewEra-Windows-0.4.0.zip.sha256
+          ls -la
+
+      - name: Criar a Release v0.4.0
+        run: |
+          set -euo pipefail
+          if gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v0.4.0 já existe; nada a fazer."
+            exit 0
+          fi
+          gh release create v0.4.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Ninja Heroes New Era 0.4.0 (Linux + Windows)" \
+            --notes-file .github/release-notes-0.4.0.md \
+            assets/NinjaHeroesNewEra-Linux-x86_64.AppImage \
+            assets/NinjaHeroesNewEra-Linux-x86_64.AppImage.sha256 \
+            assets/NinjaHeroesNewEra-Windows-0.4.0.zip \
+            assets/NinjaHeroesNewEra-Windows-0.4.0.zip.sha256
+          gh release view v0.4.0 --repo "$GITHUB_REPOSITORY"
