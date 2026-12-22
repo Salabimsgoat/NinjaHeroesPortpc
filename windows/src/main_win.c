@@ -530,7 +530,7 @@ static LRESULT CALLBACK overlay_proc(HWND w, UINT m, WPARAM wp, LPARAM lp){
 typedef struct { RECT r; const char *label; int id; } Button;
 static Button g_btns[16]; static int g_nbtns = 0;
 enum { B_PLAY=1, B_IMPORT, B_RUNTIME, B_CONFIG, B_DIAG, B_TERMS,
-       B_GPU, B_RAM, B_CORES, B_OVERLAY, B_BACK };
+       B_GPU, B_RAM, B_CORES, B_OVERLAY, B_BACK, B_ABOUT };
 static void add_btn(int x,int y,int w,int h,const char *label,int id){
     if(g_nbtns >= 16) return;
     g_btns[g_nbtns].r = (RECT){ x, y, x + w, y + h };
@@ -544,6 +544,7 @@ static void layout(void){
         add_btn(485, 380, 195, 44, "Runtime oficial", B_RUNTIME);
         add_btn(280, 436, 195, 44, "Configuracoes (F2)", B_CONFIG);
         add_btn(485, 436, 195, 44, "Diagnostico", B_DIAG);
+        add_btn(280, 488, 400, 36, "Sobre, ajuda e licencas", B_ABOUT);
     } else {
         add_btn(280, 250, 400, 44, "GPU: host / software", B_GPU);
         add_btn(280, 306, 400, 44, "RAM do Android: 2 / 4 / 6 GB", B_RAM);
@@ -666,6 +667,44 @@ static void do_diag(void){
         g_gpu, g_ram_mb, g_cores);
     MessageBoxA(g_wnd, msg, "Diagnostico", MB_OK | MB_ICONINFORMATION);
 }
+/* Documentos embutidos no exe unico (recursos RCDATA em app.rc):
+ * extrai LEIA-ME/licencas para %LOCALAPPDATA%\NinjaHeroesNewEra\docs\
+ * e abre o LEIA-ME. Sem depender de arquivos ao lado do exe. */
+static int extract_resource(int id, const char *dest){
+    HRSRC res = FindResourceA(NULL, MAKEINTRESOURCEA(id), RT_RCDATA);
+    if(!res) return -1;
+    HGLOBAL h = LoadResource(NULL, res);
+    DWORD size = SizeofResource(NULL, res);
+    const void *data = h ? LockResource(h) : NULL;
+    if(!data || !size) return -1;
+    FILE *f = fopen(dest, "wb");
+    if(!f) return -1;
+    int ok = fwrite(data, 1, size, f) == size;
+    fclose(f);
+    return ok ? 0 : -1;
+}
+static void do_about(void){
+    char dir[MAX_PATH], readme[MAX_PATH], path[MAX_PATH];
+    snprintf(dir, sizeof dir, "%s\\docs", g_data); mkdirs(dir);
+    snprintf(readme, sizeof readme, "%s\\LEIA-ME.md", dir);
+    int ok = extract_resource(101, readme) == 0;
+    snprintf(path, sizeof path, "%s\\LICENSE", dir);
+    extract_resource(102, path);
+    snprintf(path, sizeof path, "%s\\NOTICES.txt", dir);
+    extract_resource(103, path);
+    MessageBoxA(g_wnd,
+        "Ninja Heroes New Era " VERSION " - Windows\n"
+        "Projeto comunitario de preservacao, sem afiliacao oficial com a\n"
+        "Kageherostudio, Google ou Microsoft. Licenca MIT.\n\n"
+        "Este exe e portatil: nao precisa instalar nem extrair zip.\n"
+        "O APK e seu (importado no menu); o runtime oficial do Google e\n"
+        "baixado na primeira execucao, com o seu consentimento.\n\n"
+        "Ajuda completa (LEIA-ME), LICENSE e NOTICES foram salvos em\n"
+        "%LOCALAPPDATA%\\NinjaHeroesNewEra\\docs\\ e o LEIA-ME sera aberto.",
+        "Sobre", MB_OK | MB_ICONINFORMATION);
+    if(ok) ShellExecuteA(g_wnd, "open", readme, NULL, dir, SW_SHOWNORMAL);
+    else set_status("Nao consegui extrair o LEIA-ME embutido.");
+}
 static void on_button(int id){
     char v[32];
     switch(id){
@@ -680,6 +719,7 @@ static void on_button(int id){
     case B_CONFIG: g_show_config = 1; InvalidateRect(g_wnd, NULL, FALSE); break;
     case B_BACK: g_show_config = 0; InvalidateRect(g_wnd, NULL, FALSE); break;
     case B_DIAG: do_diag(); break;
+    case B_ABOUT: do_about(); break;
     case B_GPU:
         snprintf(g_gpu, sizeof g_gpu, "%s", strcmp(g_gpu, "host") ? "host" : "software");
         cfg_set("gpu", g_gpu);
@@ -739,6 +779,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show){
     WNDCLASSA wc; memset(&wc, 0, sizeof wc);
     wc.lpfnWndProc = main_proc; wc.hInstance = inst;
     wc.lpszClassName = "NHNEWindow";
+    wc.hIcon = LoadIconA(inst, MAKEINTRESOURCEA(1));
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = CreateSolidBrush(RGB(8, 5, 14));
     RegisterClassA(&wc);

@@ -89,13 +89,14 @@ apague também o AppImage e as pastas listadas em
 
 ## Windows
 
-A 0.4.0 traz também o launcher Windows
-(`NinjaHeroesNewEra-Windows-0.4.0.zip` na página de
-[Releases](https://github.com/Salabimsgoat/NinjaHeroesPortpc/releases)):
-extraia o zip, abra `NinjaHeroesNewEra.exe`, importe o seu APK e
-jogue em **tela cheia na resolução nativa do monitor** (sem modo
-janela), com **F1** = FPS clean e **F2** = configurações. O zip traz
-só o launcher (código em [`windows/`](windows/README.md)); na primeira
+A 0.4.0 traz também o launcher Windows como **exe único e portátil**
+(`NinjaHeroesNewEra-Windows-0.4.0.exe` na página de
+[Releases](https://github.com/Salabimsgoat/NinjaHeroesPortpc/releases);
+o `.zip` continua como alternativa): baixe e abra o exe, importe o seu
+APK e jogue em **tela cheia na resolução nativa do monitor** (sem modo
+janela), com **F1** = FPS clean e **F2** = configurações. O exe traz
+só o launcher (código em [`windows/`](windows/README.md), ajuda e
+licenças no botão **Sobre, ajuda e licenças**); na primeira
 execução, com o seu consentimento, ele baixa o runtime oficial do
 Google (emulador Android + imagem Google APIs x86_64, ~2 GB) direto
 de `dl.google.com` — nenhum APK nem runtime proprietário é

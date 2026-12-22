@@ -1,0 +1,50 @@
+/* Recursos do exe unico: icone, manifesto, versao e documentos embutidos.
+ * Compilado com x86_64-w64-mingw32-windres (ver ../build.sh). */
+#include <windows.h>
+
+#define IDR_README  101
+#define IDR_LICENSE 102
+#define IDR_NOTICES 103
+
+1 ICON "app.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+/* LEIA-ME / licencas acessiveis dentro do proprio app (botao Sobre):
+ * o launcher extrai para %LOCALAPPDATA%\NinjaHeroesNewEra\docs\ e abre. */
+IDR_README  RCDATA "../README.md"
+IDR_LICENSE RCDATA "../LICENSE"
+IDR_NOTICES RCDATA "../NOTICES.txt"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,4,0,0
+ PRODUCTVERSION 0,4,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041604b0"
+        BEGIN
+            VALUE "CompanyName", "Ninja Heroes New Era - Community Preservation Project"
+            VALUE "FileDescription", "Ninja Heroes New Era - launcher Windows (preservacao comunitaria, sem afiliacao oficial)"
+            VALUE "FileVersion", "0.4.0.0"
+            VALUE "InternalName", "NinjaHeroesNewEra"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Ninja Heroes New Era - Community Preservation Project (MIT)"
+            VALUE "OriginalFilename", "NinjaHeroesNewEra-Windows-0.4.0.exe"
+            VALUE "ProductName", "Ninja Heroes New Era"
+            VALUE "ProductVersion", "0.4.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x416, 1200
+    END
+END

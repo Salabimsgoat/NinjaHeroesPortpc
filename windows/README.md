@@ -6,7 +6,11 @@ login Facebook e patch do servidor original) — nada de demo ou simulação.
 
 ## Como jogar
 
-1. Extraia o zip e abra `NinjaHeroesNewEra.exe` (não precisa instalar).
+1. Baixe **`NinjaHeroesNewEra-Windows-0.4.0.exe`** e abra — é um exe
+   único e portátil, sem instalar e sem extrair zip. (O
+   `NinjaHeroesNewEra-Windows-0.4.0.zip` continua como alternativa, com
+   o mesmo launcher e os textos soltos.) Ajuda e licenças também estão
+   dentro do app, no botão **Sobre, ajuda e licenças**.
 2. **Importar APK**: selecione o APK do jogo que você já tem
    (`com.nextgen.nh`, precisa ser o APK completo com `arm64-v8a`).
    O launcher valida e guarda uma cópia.
@@ -31,7 +35,7 @@ login Facebook e patch do servidor original) — nada de demo ou simulação.
 
 ## O que é baixado, e por quê (transparência)
 
-Este pacote contém **só o launcher** (código nosso, MIT). Ele **não**
+Este exe contém **só o launcher** (código nosso, MIT). Ele **não**
 embute o APK nem nenhum runtime proprietário, porque as licenças não
 permitem redistribuir. Na primeira execução, com o seu consentimento, o
 launcher baixa **direto do servidor oficial do Google**
