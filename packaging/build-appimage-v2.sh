@@ -1,5 +1,7 @@
 #!/bin/sh
-# v3 (0.3.0): AppImage único autossuficiente.
+# v4 (0.4.0): AppImage único autossuficiente. Jogo só em tela cheia na
+# resolução nativa do monitor; F1 clean; nenhuma entrada no menu do
+# sistema por padrão (só botão explícito no menu).
 #  - menu nativo C/SDL2 (menu/), zero Python do host
 #  - runtime ATL+Digitalis embutido (runtime/appdir/usr, GPL/Apache c/ notices)
 #  - pilha gráfica (Mesa/GL/EGL) do HOST, nada embutido
@@ -27,6 +29,7 @@ cp -r "$ROOT/runtime/shim" "$APPDIR/usr/share/nhne/shim"
 cp -r "$ROOT/runtime/patches" "$APPDIR/usr/share/nhne/patches" 2>/dev/null || true
 cp "$ROOT/config/perfil-hd3000.ini" "$APPDIR/usr/share/nhne/" 2>/dev/null || true
 cp "$ROOT/docs/CREDITOS.md" "$APPDIR/usr/share/nhne/" 2>/dev/null || true
+cp "$ROOT/docs/USO.md" "$APPDIR/usr/share/nhne/" 2>/dev/null || true
 cp "$ROOT/menu/assets/NOTICES.txt" "$APPDIR/usr/share/nhne/MENU-NOTICES.txt"
 
 # menu nativo + assets + libs (rpath $ORIGIN/libs)
@@ -74,6 +77,13 @@ BAD=$(find "$APPDIR" -iname '*.apk' ! -name 'framework-res.apk' | head -5)
 if [ -n "$BAD" ]; then
   echo "ERRO: APK estranho no AppDir — abortando:" >&2; echo "$BAD" >&2; exit 1
 fi
+# trava 0.4.0: run-game empacotado nao pode apontar o menu do
+# apk-starter p/ applications/ (entrada no launcher do sistema)
+if grep -q 'APK_STARTER_MENU_DIR=.*applications' "$APPDIR/usr/share/nhne/run-game.sh"; then
+  echo "ERRO: run-game.sh criaria entrada no menu do sistema — abortando" >&2; exit 1
+fi
+grep -q 'ninja-heroes-new-era/menu-entries' "$APPDIR/usr/share/nhne/run-game.sh" || {
+  echo "ERRO: run-game.sh sem MENU_DIR privado — abortando" >&2; exit 1; }
 # trava: nada de Mesa/GL/EGL/Vulkan embutido (host manda na gráfica)
 BADGL=$(find "$APPDIR/usr/lib" -maxdepth 1 \( -name 'libGL.so*' -o -name 'libEGL.so*' \
   -o -name 'libGLESv2.so*' -o -name 'libvulkan.so*' -o -name 'libgallium*' \) | head -5)

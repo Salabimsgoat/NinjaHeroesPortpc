@@ -393,6 +393,129 @@ static int apk_import(const char*path,char*msg,size_t msgn){
     return 0;
 }
 
+/* ---------------- entrada no menu do sistema (opt-in) ----------------
+ * 0.4.0: por padrao NENHUMA entrada .desktop e criada (nem Ninja
+ * Heroes, nem ApkStarter — o run-game.sh aponta o APK_STARTER_MENU_DIR
+ * p/ pasta privada fora do caminho XDG). So o botao explicito em
+ * Configuracoes (ou --menu-entry add) cria a nossa; remover apaga a
+ * nossa e qualquer entrada antiga ninja/apkstarter conhecida. */
+static void applications_dir(char *out,size_t n){
+    const char *env=getenv("NHNE_APPLICATIONS_DIR");
+    if(env&&*env){ snprintf(out,n,"%s",env); return; }
+    const char *xd=getenv("XDG_DATA_HOME");
+    const char *home=getenv("HOME"); if(!home||!*home)home="/tmp";
+    if(xd&&*xd) snprintf(out,n,"%s/applications",xd);
+    else snprintf(out,n,"%s/.local/share/applications",home);
+}
+static int is_our_desktop(const char *name){
+    size_t len=strlen(name);
+    if(len<8||strcasecmp(name+len-8,".desktop"))return 0;
+    char low[256]; snprintf(low,sizeof low,"%s",name);
+    for(char *p=low;*p;p++)*p=tolower((unsigned char)*p);
+    return strstr(low,"ninja")||strstr(low,"apkstarter")||strstr(low,"com.nextgen.nh");
+}
+static int menu_entry_count(void){
+    char dir[PATH_MAX]; applications_dir(dir,sizeof dir);
+    DIR*d=opendir(dir); if(!d)return 0;
+    int n=0; struct dirent*de;
+    while((de=readdir(d))) if(is_our_desktop(de->d_name))n++;
+    closedir(d); return n;
+}
+static void update_desktop_db(const char *dir){
+    pid_t pid=fork();
+    if(pid==0){
+        int fd=open("/dev/null",O_RDWR);
+        if(fd>=0){dup2(fd,0);dup2(fd,1);dup2(fd,2);}
+        execlp("update-desktop-database","update-desktop-database",dir,(char*)NULL);
+        _exit(127);
+    }
+    if(pid>0){ int st; while(waitpid(pid,&st,0)<0&&errno==EINTR){} }
+}
+static int menu_entry_add(char *msg,size_t msgn){
+    char dir[PATH_MAX],path[PATH_MAX]; applications_dir(dir,sizeof dir);
+    mkdirs(dir);
+    snprintf(path,sizeof path,"%s/ninja-heroes-new-era.desktop",dir);
+    const char *app=getenv("APPIMAGE");
+    char exe[PATH_MAX];
+    if(app&&*app) snprintf(exe,sizeof exe,"%s",app);
+    else { ssize_t k=readlink("/proc/self/exe",exe,sizeof exe-1);
+           if(k>0)exe[k]=0; else snprintf(exe,sizeof exe,"%s/nhne-menu",g_exe_dir); }
+    /* icone: copia o svg do pacote se achar; senao icone generico */
+    const char *icon="applications-games";
+    { const char *cands[]={"%s/../share/icons/hicolor/scalable/apps/ninja-heroes-new-era.svg",
+                           "%s/ninja-heroes-new-era.svg","%s/assets/ninja-heroes-new-era.svg"};
+      for(int i=0;i<3;i++){
+          char src[PATH_MAX]; snprintf(src,sizeof src,cands[i],g_exe_dir);
+          const char *ad=getenv("APPDIR");
+          if(i==1&&ad&&*ad)snprintf(src,sizeof src,"%s/ninja-heroes-new-era.svg",ad);
+          if(!file_exists(src))continue;
+          const char *home=getenv("HOME"); if(!home)home="/tmp";
+          char idir[PATH_MAX],dst[PATH_MAX];
+          snprintf(idir,sizeof idir,"%s/.local/share/icons/hicolor/scalable/apps",home);
+          mkdirs(idir);
+          snprintf(dst,sizeof dst,"%s/ninja-heroes-new-era.svg",idir);
+          FILE*in=fopen(src,"rb"),*out=in?fopen(dst,"wb"):NULL;
+          if(in&&out){ char buf[8192]; size_t r;
+              while((r=fread(buf,1,sizeof buf,in))>0)fwrite(buf,1,r,out); }
+          if(in)fclose(in); if(out)fclose(out);
+          if(file_exists(dst))icon="ninja-heroes-new-era";
+          break;
+      } }
+    FILE*f=fopen(path,"w");
+    if(!f){ snprintf(msg,msgn,"Não consegui criar %s: %s",path,strerror(errno)); return -1; }
+    fprintf(f,"[Desktop Entry]\nType=Application\n");
+    fprintf(f,"Name=Ninja Heroes New Era (Preservação)\n");
+    fprintf(f,"Comment=Launcher comunitário de preservação — importe seu próprio APK\n");
+    fprintf(f,"Exec=\"");
+    for(const char*p=exe;*p;p++){ if(strchr("\"\\$`",*p))fputc('\\',f); fputc(*p,f); }
+    fprintf(f,"\"\nIcon=%s\nCategories=Game;\nTerminal=false\n",icon);
+    fclose(f);
+    update_desktop_db(dir);
+    snprintf(msg,msgn,"Entrada criada no menu do sistema: %s",path);
+    return 0;
+}
+static int menu_entry_remove(char *msg,size_t msgn){
+    char dir[PATH_MAX]; applications_dir(dir,sizeof dir);
+    int removed=0;
+    DIR*d=opendir(dir);
+    if(d){ struct dirent*de;
+        while((de=readdir(d))){
+            if(!is_our_desktop(de->d_name))continue;
+            char p[PATH_MAX]; snprintf(p,sizeof p,"%s/%s",dir,de->d_name);
+            if(unlink(p)==0)removed++;
+        }
+        closedir(d);
+    }
+    /* icones nossos em hicolor/<tamanho>/apps */
+    const char *home=getenv("HOME"); if(!home)home="/tmp";
+    char base[PATH_MAX];
+    snprintf(base,sizeof base,"%s/.local/share/icons/hicolor",home);
+    DIR*hd=opendir(base);
+    if(hd){ struct dirent*de;
+        while((de=readdir(hd))){
+            if(de->d_name[0]=='.')continue;
+            char adir[PATH_MAX];
+            snprintf(adir,sizeof adir,"%s/%s/apps",base,de->d_name);
+            DIR*ad=opendir(adir); if(!ad)continue;
+            struct dirent*ae;
+            while((ae=readdir(ad))){
+                char low[256]; snprintf(low,sizeof low,"%s",ae->d_name);
+                for(char*p=low;*p;p++)*p=tolower((unsigned char)*p);
+                if(strstr(low,"ninja")||strstr(low,"apkstarter")){
+                    char p[PATH_MAX]; snprintf(p,sizeof p,"%s/%s",adir,ae->d_name);
+                    if(unlink(p)==0)removed++;
+                }
+            }
+            closedir(ad);
+        }
+        closedir(hd);
+    }
+    update_desktop_db(dir);
+    if(removed)snprintf(msg,msgn,"Removido do menu do sistema (%d arquivo(s)).",removed);
+    else snprintf(msg,msgn,"Nenhuma entrada nossa no menu do sistema.");
+    return 0;
+}
+
 /* ---------------- doctor / play / CLI ---------------- */
 static void doctor_lines(char lines[][256],int *count,int max){
     int n=0; char gpu[128],sess[128],script[PATH_MAX];
@@ -454,6 +577,9 @@ static void doctor_lines(char lines[][256],int *count,int max){
       if(cs>=0) ADD("Cache do runtime (dex2oat/shaders): %.1f MB",cs/1048576.0);
       ADD("Primeira abertura baixa o patch: a bolinha girando com música pode demorar; não feche.");
     }
+    { int mc=menu_entry_count();
+      if(mc) ADD("Menu do sistema: %d entrada(s) nossa(s) presente(s) (remova em Configurações)",mc);
+      else ADD("Menu do sistema: sem entrada (padrão; nada é instalado sozinho)"); }
     ADD("Config: %s",g_config_path);
     ADD("Log do jogo: %s",g_log_path);
     #undef ADD
@@ -480,6 +606,9 @@ static int play_game(char *msg,size_t msgn){
     const char *fs="1";
     snprintf(fps,sizeof fps,"%d",g_cfg.fps_limit); snprintf(vol,sizeof vol,"%d",g_cfg.volume);
     unsetenv("ATL_DISABLE_WINDOW_DECORATIONS");
+    { char md[PATH_MAX];
+      snprintf(md,sizeof md,"%s/menu-entries",g_state_dir); mkdirs(md);
+      setenv("APK_STARTER_MENU_DIR",md,1); /* nunca no launcher do sistema */ }
     setenv("NHNE_LOG",g_log_path,1);
     setenv("NHNE_FPS_LIMIT",fps,1);
     setenv("NHNE_VOLUME",vol,1);
@@ -513,6 +642,8 @@ static void print_help(void){
     printf("  --doctor         diagnóstico no terminal\n");
     printf("  --config         mostra a configuração salva\n");
     printf("  --credits        créditos e licenças\n");
+    printf("  --menu-entry add|remove|status\n");
+    printf("                   entrada no menu do sistema (padrão: nenhuma)\n");
     printf("  --version        versão\n");
     printf("  --help           esta ajuda\n\n");
     printf("Ambiente: NHNE_RUNTIME_DIR, NHNE_ASSETS_DIR, NHNE_CONFIG_DIR,\n");
@@ -666,7 +797,7 @@ static void draw_footer(void){
 
 /* ids de botoes */
 enum{ID_PLAY=1,ID_IMPORT,ID_CONFIG,ID_CONTROLS,ID_DOCTOR,ID_CREDITS,ID_BACK,
-     ID_FPS,ID_VOL_DOWN,ID_VOL_UP,ID_OPEN_LOGS,ID_CTRL_BASE=100,ID_FILE_BASE=200};
+     ID_FPS,ID_VOL_DOWN,ID_VOL_UP,ID_MENU_ENTRY,ID_OPEN_LOGS,ID_CTRL_BASE=100,ID_FILE_BASE=200};
 
 static void build_main(void){
     g_nbtns=0;
@@ -719,6 +850,11 @@ static void build_config(void){
     add_btn(x,y,w-160,56,buf,"",ID_VOL_DOWN,0);
     add_btn(x+w-140,y,60,56,"-10","",ID_VOL_DOWN,0);
     add_btn(x+w-70,y,60,56,"+10","",ID_VOL_UP,0);
+    y+=64;
+    if(menu_entry_count())
+        add_btn(x,y,w,56,"Remover do menu do sistema","apaga a entrada do launcher (Niri/Noctalia etc.)",ID_MENU_ENTRY,0);
+    else
+        add_btn(x,y,w,56,"Adicionar ao menu do sistema","desligado por padrão — só cria se você clicar aqui",ID_MENU_ENTRY,0);
     y+=84;
     add_btn(x,y,220,54,"VOLTAR","",ID_BACK,0);
 }
@@ -727,14 +863,14 @@ static void draw_config(void){
     draw_buttons();
     int ew,eh; effective_size(&ew,&eh);
     char buf[160];
-    draw_panel(64,448,760,168);
+    draw_panel(64,492,760,168);
     snprintf(buf,sizeof buf,"Tela cheia:  %dx%d (resolução nativa do monitor)",ew,eh);
-    draw_text(90,470,buf,20,1,C_GREEN);
-    draw_text(90,502,"O jogo sempre abre assim, sem borda — não há modo janela.",16,0,C_MUTED);
-    draw_text(90,528,"Dentro do jogo: F1 = FPS, F2 = configurações (mesmo config.ini).",16,0,C_MUTED);
-    draw_text(90,554,"Limite de FPS (até 50) e volume aplicam ao vivo pelo F2.",16,0,C_MUTED);
-    draw_text(90,584,"Salvo em: ",16,0,C_MUTED);
-    draw_text(90+text_width("Salvo em: ",16,0),584,g_config_path,16,0,C_WHITE);
+    draw_text(90,514,buf,20,1,C_GREEN);
+    draw_text(90,546,"O jogo sempre abre assim, sem borda — não há modo janela.",16,0,C_MUTED);
+    draw_text(90,572,"Dentro do jogo: F1 = FPS, F2 = configurações (mesmo config.ini).",16,0,C_MUTED);
+    draw_text(90,598,"Limite de FPS (até 50) e volume aplicam ao vivo pelo F2.",16,0,C_MUTED);
+    draw_text(90,628,"Salvo em: ",16,0,C_MUTED);
+    draw_text(90+text_width("Salvo em: ",16,0),628,g_config_path,16,0,C_WHITE);
 }
 static int g_capturing=-1; /* indice de controle aguardando tecla */
 static void build_controls(void){
@@ -942,6 +1078,10 @@ static void activate(int id){
             config_save(); build_screen(); break;
         case ID_VOL_DOWN: g_cfg.volume-=10; if(g_cfg.volume<0)g_cfg.volume=0; config_save(); build_screen(); break;
         case ID_VOL_UP: g_cfg.volume+=10; if(g_cfg.volume>100)g_cfg.volume=100; config_save(); build_screen(); break;
+        case ID_MENU_ENTRY:
+            if(menu_entry_count()){ menu_entry_remove(msg,sizeof msg); set_msg(msg,0); }
+            else { int r=menu_entry_add(msg,sizeof msg); set_msg(msg,r!=0); }
+            build_screen(); break;
         case ID_OPEN_LOGS: {
             ensure_dirs();
             pid_t pid=fork();
@@ -1117,6 +1257,19 @@ int main(int argc,char**argv){
         if(!strcmp(argv[1],"--help")||!strcmp(argv[1],"-h")){print_help();return 0;}
         if(!strcmp(argv[1],"--version")){printf("nhne-menu %s\n",VERSION);return 0;}
         if(!strcmp(argv[1],"--credits")){print_credits();return 0;}
+        if(!strcmp(argv[1],"--menu-entry")){
+            const char *act=argc>=3?argv[2]:"status"; char msg[1024];
+            if(!strcmp(act,"add")){ int r=menu_entry_add(msg,sizeof msg);
+                printf("%s\n",msg); return r?1:0; }
+            if(!strcmp(act,"remove")){ menu_entry_remove(msg,sizeof msg);
+                printf("%s\n",msg); return 0; }
+            if(!strcmp(act,"status")){
+                int n=menu_entry_count();
+                printf("menu_entry=%s\ncount=%d\n",n?"present":"none",n);
+                return 0; }
+            fprintf(stderr,"Uso: nhne-menu --menu-entry add|remove|status\n");
+            return 2;
+        }
         if(!strcmp(argv[1],"--doctor"))return cmd_doctor();
         if(!strcmp(argv[1],"--config")){
             printf("config: %s\n",g_config_path);

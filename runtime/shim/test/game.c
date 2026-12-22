@@ -41,16 +41,14 @@ int main(int argc,char**argv){
     if(!strcmp(mode,"keys")&&inject){
       double el=now()-t0;
       struct{double t;int a,b;} seq[]={
-        {0.6,60,60},          /* F2 abre */
-        {0.8,108,108},        /* baixo */
-        {1.0,108,108},        /* baixo -> fps */
-        {1.2,105,105},        /* esquerda: 60->30 */
-        {1.5,108,108},        /* volume */
-        {1.7,106,106},        /* volume +5 */
-        {2.0,108,108},        /* controle 0 */
-        {2.2,28,28},          /* Enter: captura */
-        {2.5,45,45}};         /* tecla X */
-      if(step<9&&el>seq[step].t){inject(seq[step].a,1);inject(seq[step].b,0);step++;}
+        {0.6,60,60},          /* F2 abre (linha 0 = FPS, sem janela/resolucao) */
+        {0.9,105,105},        /* esquerda: fps 60->30 */
+        {1.2,108,108},        /* baixo -> volume */
+        {1.5,106,106},        /* volume +5 */
+        {1.8,108,108},        /* controle 0 */
+        {2.1,28,28},          /* Enter: captura */
+        {2.4,45,45}};         /* tecla X */
+      if(step<7&&el>seq[step].t){inject(seq[step].a,1);inject(seq[step].b,0);step++;}
     }
   }
   printf("frames=%d em %.2fs = %.1f fps\n",frames,now()-t0,frames/(now()-t0));

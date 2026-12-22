@@ -766,7 +766,7 @@ static void ov_build_monitor(int W,int H){
     char num[16], ms[32];
     if (ov_fps > 0) snprintf(num,sizeof num,"%.0f",ov_fps);
     else snprintf(num,sizeof num,"--");
-    snprintf(ms,sizeof ms,"%.1f ms",ov_ms_avg);
+    snprintf(ms,sizeof ms,"%.1f ms",ov_fps>0?1000.0/ov_fps:ov_ms_avg);
     float sc_num = 1.9f, sc_lab = 0.72f, sc_ms = 0.62f;
     float num_w = ov_text_w(num,sc_num);
     float lab_w = ov_text_w("FPS",sc_lab);
@@ -901,7 +901,7 @@ static void ov_draw(int W,int H){
     }
 }
 static void ov_shot(int W,int H){
-    static int done; if(done || atomic_load(&ov_frames)<25) return;
+    static int done; if(done || atomic_load(&ov_frames)<90) return;
     const char *path=getenv("NHNE_OVERLAY_SHOT"); if(!path||!*path) return;
     done=1;
     unsigned char *px=malloc((size_t)W*H*4); if(!px) return;
@@ -947,13 +947,14 @@ EGLBoolean eglSwapBuffers(EGLDisplay display, void *surface) {
     /* FPS/frame-time reais, janela de 0,5 s */
     if (ov_last_swap > 0) {
         double dt = (t-ov_last_swap)*1000.0;
-        ov_ms_avg = ov_ms_avg ? ov_ms_avg*0.9 + dt*0.1 : dt;
+        if (dt < 250.0) /* ignora hitch de startup/compilacao */
+            ov_ms_avg = ov_ms_avg ? ov_ms_avg*0.9 + dt*0.1 : dt;
         if (dt > ov_ms_max) ov_ms_max = dt;
     }
     ov_last_swap = t;
     if (!ov_win_start) { ov_win_start=t; ov_win_frames=0; }
     ov_win_frames++;
-    if (t-ov_win_start >= 0.5) {
+    if (t-ov_win_start >= 0.5 || (ov_fps==0 && t-ov_win_start >= 0.25)) {
         ov_fps = ov_win_frames/(t-ov_win_start);
         ov_win_start=t; ov_win_frames=0; ov_ms_max=0;
     }

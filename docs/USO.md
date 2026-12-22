@@ -1,4 +1,4 @@
-# Uso — Ninja Heroes New Era no Linux (AppImage 0.2.0)
+# Uso — Ninja Heroes New Era no Linux (AppImage 0.4.0)
 
 AppImage único e autossuficiente: menu nativo + runtime Android
 (ATL/APK Starter + Digitalis) embutidos. **Não contém o jogo** — você
@@ -17,8 +17,9 @@ echo $status
 Abre o menu: **JOGAR · IMPORTAR APK · CONFIGURAÇÕES · CONTROLES ·
 DIAGNÓSTICO · CRÉDITOS**. Na primeira vez, IMPORTAR APK (começa em
 `~/Downloads`), escolha seu `NinjaHeroesNewEraRelease.apk`, depois
-JOGAR. Padrão: 1280×720 em janela (melhor p/ HD 3000); 1366×768 é a
-resolução do monitor, nas Configurações.
+JOGAR. O jogo abre **sempre em tela cheia na resolução nativa do
+monitor** (ex.: 1366×768), sem borda — não há modo janela nem
+resolução manual. O menu em si é uma janela normal.
 
 ## Linha de comando (opcional)
 
@@ -26,14 +27,16 @@ resolução do monitor, nas Configurações.
 ./NinjaHeroesNewEra-Linux-x86_64.AppImage --import ~/Downloads/NinjaHeroesNewEraRelease.apk
 ./NinjaHeroesNewEra-Linux-x86_64.AppImage --doctor
 ./NinjaHeroesNewEra-Linux-x86_64.AppImage --play
+./NinjaHeroesNewEra-Linux-x86_64.AppImage --menu-entry status
 echo $status
 ```
 
 ## Onde ficam os dados
 
 - `~/.config/ninja-heroes-new-era/config.ini` — APK importado
-  (caminho + sha256; o APK não é copiado), resolução, FPS, volume,
-  controles.
+  (caminho + sha256; o APK não é copiado), FPS, volume, controles.
+  Config antiga com janela/resolução manual é migrada sozinha p/
+  tela cheia na resolução nativa do monitor.
 - `~/.local/state/ninja-heroes-new-era/logs/ultimo-jogo.log` — log
   completo da última sessão do jogo (é esse arquivo que você manda
   se der erro).
@@ -67,12 +70,18 @@ inclusive o `No config chosen` da v1, já corrigido) e mande o
 - Distribuição pública só com autorização da desenvolvedora.
   Projeto comunitário de preservação, sem afiliação oficial.
 
-## Dentro do jogo (0.3.0)
+## Dentro do jogo (0.4.0)
 
-- **F1**: monitor de FPS (FPS real, frame time, CPU/RAM).
-- **F2**: configurações (resolução, tela cheia/janela, limite de FPS,
-  volume, controles). FPS/volume aplicam ao vivo; o resto vale na
+- **F1**: FPS clean — só o FPS grande (real, medido) + frame time
+  pequeno no canto. Aperte de novo p/ esconder.
+- **F2**: configurações (limite de FPS, volume, controles — sem
+  janela/resolução). FPS/volume aplicam ao vivo; controles valem na
   próxima abertura (a tela avisa).
+- **Menu do sistema**: por padrão **nenhuma** entrada é criada no
+  launcher (Niri/Noctalia etc.), nem do Ninja Heroes nem do
+  ApkStarter — nem no import, nem no JOGAR, nem na 1ª abertura.
+  Se quiser, Configurações → "Adicionar ao menu do sistema"
+  (e o mesmo botão remove depois).
 - Primeira abertura baixa o patch do servidor: a bolinha girando com
   música pode demorar; não feche o jogo. Nas próximas, os dados já
   estão salvos e abre direto.

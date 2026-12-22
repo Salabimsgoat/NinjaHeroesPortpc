@@ -1,0 +1,20 @@
+Ninja Heroes New Era - Community Preservation Project (Windows)
+Sem afiliacao oficial com a Kageherostudio, Google ou Microsoft.
+
+O QUE VEM NESTE PACOTE
+- Apenas o launcher (codigo nosso, licenca MIT - ver LICENSE).
+
+O QUE NAO VEM NESTE PACOTE (de proposito)
+- O jogo/APK: e do proprio usuario, importado pelo menu. Nenhum arquivo
+  proprietario do jogo e redistribuido.
+- O runtime Android: na primeira execucao, com consentimento explicito, o
+  launcher baixa o Android Emulator oficial e a imagem Google APIs x86_64
+  direto de dl.google.com (servidor do Google), conferindo o SHA-1 do
+  manifesto oficial. A licenca do Android SDK nao permite redistribuir
+  esses componentes, por isso eles nao sao embutidos aqui.
+  Termos: https://developer.android.com/studio/terms
+  A traducao ARM64->x86_64 (libndk_translation) faz parte dessa imagem
+  oficial do Google; nao extraimos nem redistribuimos essa biblioteca.
+- Nenhum libhoudini, nenhum emulador de terceiros embutido.
+
+Android e marca do Google LLC. Windows e marca da Microsoft.

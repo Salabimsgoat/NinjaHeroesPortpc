@@ -173,3 +173,29 @@ otimização arriscada no caminho do jogo:
   (ver research/DADOS-PATCH.md); Diagnóstico mostra pasta+tamanho.
 - Direct EGL continua DESLIGADO por padrão (caminho 0.2.0 que roda
   perfeito); NHNE_DIRECT_EGL=1 liga por conta e risco.
+
+## v4 0.4.0 (2026-12-22) — fullscreen-only, F1 clean, sem entrada no menu
+
+Pedido do Yuri após confirmar o jogo completo/liso na 0.3.0:
+- **Modo janela removido**: menu e overlay F2 sem janela/borderless/
+  resolução manual. Jogo sempre em tela cheia na resolução nativa
+  detectada do monitor (1366x768 dele); config antiga (ex.
+  1280x720+fullscreen=0+borderless=1) é migrada e regravada
+  (fullscreen=1, width/height=nativa, sem chave borderless) tanto
+  pelo menu quanto pelo save do overlay. Menu continua janela.
+- **F1 clean**: só FPS grande (contagem real de swaps) + frame time
+  pequeno; CPU/RAM/GPU/resolução saíram. F2 mantém FPS/volume ao
+  vivo e controles p/ próxima abertura. Falha de overlay continua
+  desligando o overlay sem derrubar o jogo (NHNE_OVERLAY=0 idem).
+- **Fora do menu do Niri/Noctalia**: a entrada vinha do apk-starter,
+  que escreve a `.desktop` em `APK_STARTER_MENU_DIR` ao instalar o
+  APK (1ª abertura). Agora esse diretório é uma pasta privada
+  (`~/.local/state/ninja-heroes-new-era/menu-entries`), fora do
+  caminho de busca XDG — import/JOGAR/1ª abertura não criam entrada
+  nenhuma (nem Ninja Heroes, nem ApkStarter; sem portal
+  DynamicLauncher). Entrada só pelo botão explícito em
+  Configurações / `--menu-entry add|remove|status`, desligado por
+  padrão; remover apaga entradas ninja/apkstarter + ícones e roda
+  update-desktop-database. Limpeza manual em `docs/USO.md`/README.
+- **Do zero**: sem dados da 0.3.0, importar o APK → JOGAR baixa o
+  patch e loga igual à 0.3.0 (runtime/shim/pilha do host intactos).

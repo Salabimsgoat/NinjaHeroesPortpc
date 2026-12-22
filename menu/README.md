@@ -1,4 +1,4 @@
-# Menu nativo — Ninja Heroes New Era v0.2.0
+# Menu nativo — Ninja Heroes New Era v0.4.0
 
 Launcher em **C + SDL2, sem Python** (a v1 em Python/tkinter quebrou no CachyOS).
 Texto com stb_truetype + DejaVu Sans, fundo com stb_image. Sem SDL_ttf.
@@ -30,12 +30,15 @@ O binário acha os assets em `$NHNE_ASSETS_DIR`, `<exe>/assets/` ou
 Runtime esperado (outra frente): `<exe>/../runtime/run-game.sh`,
 `<exe>/runtime/run-game.sh` ou `$NHNE_RUNTIME_DIR/run-game.sh`, chamado como:
 ```
-run-game.sh <apk> <largura> <altura> <fullscreen 0|1>
+run-game.sh <apk> <largura nativa do monitor> <altura nativa> 1
 ```
 com ambiente `NHNE_LOG=<arquivo>`, `NHNE_FPS_LIMIT`, `NHNE_VOLUME`,
-`NHNE_CONFIG`. Stdout/stderr do runtime são anexados ao `NHNE_LOG`.
-Padrão inicial: **1280x720 em janela** (HD 3000); 1366x768 é oferecido
-marcado como "(monitor)".
+`NHNE_CONFIG`, `APK_STARTER_MENU_DIR=<pasta privada>` (nunca
+`applications/`). Stdout/stderr do runtime são anexados ao `NHNE_LOG`.
+0.4.0: **jogo só em tela cheia na resolução nativa do monitor** — sem
+modo janela/borderless/resolução manual; config antiga é migrada e
+regravada. Entrada no menu do sistema só pelo botão explícito em
+Configurações (desligado por padrão) ou `--menu-entry add|remove|status`.
 
 ## Dados do usuário
 - Config: `~/.config/ninja-heroes-new-era/config.ini`
@@ -45,10 +48,11 @@ marcado como "(monitor)".
 
 ## CLI
 `--import <apk>` (valida ZIP + manifest + `com.nextgen.nh` + .so arm64),
-`--play`, `--doctor`, `--config`, `--credits`, `--version`, `--help`.
+`--play`, `--doctor`, `--config`, `--credits`, `--version`, `--help`,
+`--menu-entry add|remove|status`.
 Screenshot: `NHNE_SCREENSHOT=<arq.bmp>` + `NHNE_SCREEN=principal|config|controles|diagnostico|creditos|importar`.
 
 ## Limitações honestas
-Resolução/janela são aplicadas ao abrir o jogo. Limite de FPS, volume e
+Tela cheia nativa é aplicada ao abrir o jogo. Limite de FPS, volume e
 mapeamento de controles são salvos e passados ao runtime (env/config);
 a aplicação dentro do jogo depende do runtime — a tela avisa isso.

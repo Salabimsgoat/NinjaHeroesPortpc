@@ -67,7 +67,11 @@ Créditos: [`docs/CREDITOS.md`](docs/CREDITOS.md)
 ## Limpeza completa (remover entradas do menu do sistema/Niri)
 
 A 0.4.0 **não instala** entrada `.desktop` no launcher automaticamente
-— nada aparece sozinho no menu do Niri/Noctalia. Se versões antigas
+— nada aparece sozinho no menu do Niri/Noctalia (nem no import, nem
+no JOGAR, nem na primeira abertura; a entrada que o runtime criaria
+vai p/ uma pasta privada fora do caminho de busca). Entrada só se
+você clicar em Configurações → "Adicionar ao menu do sistema"
+(o mesmo botão remove depois; também `--menu-entry add|remove|status`). Se versões antigas
 (ou o APK Starter oficial) deixaram entradas "Ninja Heroes"/
 "ApkStarter" no menu, apague as entradas e os ícones correspondentes e
 atualize o banco de aplicativos:
@@ -85,11 +89,18 @@ apague também o AppImage e as pastas listadas em
 
 ## Windows
 
-**Ainda não existe versão Windows.** O alvo atual e testado é Linux
-x86_64. O código tem apenas um stub honesto
-(`launcher/platform/windows.py`) que declara o não-suporte — nada é
-simulado. Quando houver runtime viável testado no Windows, ele entra
-aqui como Release própria.
+A 0.4.0 traz também o launcher Windows
+(`NinjaHeroesNewEra-Windows-0.4.0.zip` na página de
+[Releases](https://github.com/Salabimsgoat/NinjaHeroesPortpc/releases)):
+extraia o zip, abra `NinjaHeroesNewEra.exe`, importe o seu APK e
+jogue em **tela cheia na resolução nativa do monitor** (sem modo
+janela), com **F1** = FPS clean e **F2** = configurações. O zip traz
+só o launcher (código em [`windows/`](windows/README.md)); na primeira
+execução, com o seu consentimento, ele baixa o runtime oficial do
+Google (emulador Android + imagem Google APIs x86_64, ~2 GB) direto
+de `dl.google.com` — nenhum APK nem runtime proprietário é
+redistribuído. Requisitos (virtualização/WHPX etc.) e detalhes:
+[`windows/README.md`](windows/README.md).
 
 ## Compilar a partir da fonte
 
@@ -118,6 +129,7 @@ Estrutura do repositório:
 | `docs/` | Uso, créditos, publicação/auditoria |
 | `analysis/`, `research/`, `VIABILIDADE.md` | Análise do APK (só o relatório) e notas técnicas |
 | `launcher/` | Importador Python da v1 (legado, fora do pacote atual) |
+| `windows/` | Launcher Windows 0.4.0 (fonte C, README, build) |
 
 ## Licenças
 
