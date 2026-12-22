@@ -1,0 +1,9 @@
+#!/bin/sh
+# AppRun do NHNE: roda o launcher Python (stdlib) empacotado. Sem APK embutido.
+set -e
+HERE="$(dirname "$(readlink -f "$0")")"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "NHNE precisa de python3 no sistema (presente no CachyOS/Arch por padrão)." >&2
+  exit 1
+fi
+exec python3 "$HERE/usr/share/nhne/launcher/nhne_launcher.py" "$@"

@@ -1,0 +1,63 @@
+# Ninja Heroes New Era — o que NUNCA entra no git
+# (auditoria completa em docs/PUBLICACAO.md)
+
+# --- Jogo proprietário: APK e tudo extraído dele ---
+*.apk
+*.xapk
+*.apks
+*.obb
+analysis/apk/
+analysis/work/
+*.dex
+*.jsc
+libcocos2djs.so
+
+# --- Binários e pacotes (AppImage vai como asset de Release, não no git) ---
+*.AppImage
+*.AppImage.bak
+*.part*
+packaging/parts/
+packaging/AppDir/
+packaging/AppDir-v2/
+packaging/tools/
+spike/
+menu/nhne-menu
+menu/libs/
+runtime/appdir/
+runtime/shim/*.so
+*.so
+*.so.*
+*.o
+*.a
+*.exe
+*.dll
+
+# --- Assets binários do menu (ficam no AppImage; fonte de texto vai ao git) ---
+# Remova estas linhas se um dia os binários forem versionados via Git LFS.
+menu/assets/*.ttf
+menu/assets/*.jpg
+menu/screenshots/
+packaging/*.png
+runtime/*.png
+runtime/shim/test/*.png
+media-generation-*
+
+# --- Caches, logs e estado local (podem conter dados pessoais) ---
+__pycache__/
+*.pyc
+*.log
+.cache/
+runtime/.vm-home/
+runtime/.vm-test-libs/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# --- Segredos ---
+.env
+.env.*
+*.env
+credentials*
+*secret*
+*.pem
+*.key
+id_rsa*

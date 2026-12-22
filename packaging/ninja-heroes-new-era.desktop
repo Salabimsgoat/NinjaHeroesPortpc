@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ninja Heroes New Era (Preservação)
+Comment=Launcher comunitário de preservação — importe seu próprio APK
+Exec=AppRun gui
+Icon=ninja-heroes-new-era
+Categories=Game;
+Terminal=false

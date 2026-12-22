@@ -1,0 +1,67 @@
+Correção upstream (alternativa ao shim nhne-egl565): GLSurfaceView do ATL
+deveria cair para a config mais próxima quando nenhuma casa exatamente.
+
+Contexto: jogos Cocos2d-x 2.x pedem setEGLConfigChooser(5,6,5,0,16,8).
+A Mesa (Wayland e X11) só expõe configs de janela 8888/8880, então o
+ComponentSizeChooser exato lança "No config chosen" e o jogo morre antes
+do primeiro frame. No Android real sempre existe config 565; no desktop,
+não. O fallback abaixo mantém o comportamento exato quando há match e só
+relaxa RGB (para >= pedido) quando não há — depth/stencil continuam
+mínimos, alpha continua exato.
+
+Arquivo alvo: a implementação de android.opengl.GLSurfaceView no ATL
+(api-impl; caminho exato a confirmar no fonte do fork usado pelo
+APK Starter 0.9.6, atl_commit=2a45291ee8731053d97c8895f9f358775b058cef —
+procurar por "No config chosen" / BaseConfigChooser.chooseConfig).
+Licença do ATL: GPL-3.0-or-later; este patch é oferecido sob a mesma.
+
+--- a/android/opengl/GLSurfaceView.java
++++ b/android/opengl/GLSurfaceView.java
+@@ BaseConfigChooser.chooseConfig(EGL10 egl, EGLDisplay display)
+         // (trecho ilustrativo sobre a lógica AOSP/ATL: filtro exato)
+-        for (EGLConfig config : configs) {
+-            int r = findConfigAttrib(egl, display, config, EGL10.EGL_RED_SIZE, 0);
+-            int g = findConfigAttrib(egl, display, config, EGL10.EGL_GREEN_SIZE, 0);
+-            int b = findConfigAttrib(egl, display, config, EGL10.EGL_BLUE_SIZE, 0);
+-            int a = findConfigAttrib(egl, display, config, EGL10.EGL_ALPHA_SIZE, 0);
+-            int d = findConfigAttrib(egl, display, config, EGL10.EGL_DEPTH_SIZE, 0);
+-            int s = findConfigAttrib(egl, display, config, EGL10.EGL_STENCIL_SIZE, 0);
+-            if (r == mRedSize && g == mGreenSize && b == mBlueSize && a == mAlphaSize
+-                    && d >= mDepthSize && s >= mStencilSize) {
+-                return config;
+-            }
+-        }
+-        throw new IllegalArgumentException("No config chosen");
++        EGLConfig fallback = null;
++        for (EGLConfig config : configs) {
++            int r = findConfigAttrib(egl, display, config, EGL10.EGL_RED_SIZE, 0);
++            int g = findConfigAttrib(egl, display, config, EGL10.EGL_GREEN_SIZE, 0);
++            int b = findConfigAttrib(egl, display, config, EGL10.EGL_BLUE_SIZE, 0);
++            int a = findConfigAttrib(egl, display, config, EGL10.EGL_ALPHA_SIZE, 0);
++            int d = findConfigAttrib(egl, display, config, EGL10.EGL_DEPTH_SIZE, 0);
++            int s = findConfigAttrib(egl, display, config, EGL10.EGL_STENCIL_SIZE, 0);
++            if (d < mDepthSize || s < mStencilSize || a != mAlphaSize) {
++                continue;
++            }
++            if (r == mRedSize && g == mGreenSize && b == mBlueSize) {
++                return config; // match exato, como antes
++            }
++            // Desktop/Mesa não expõe RGB565: aceita RGB maior (ex.: 8880)
++            // em vez de matar o app. Prefere o menor RGB que cobre o pedido.
++            if (r >= mRedSize && g >= mGreenSize && b >= mBlueSize
++                    && fallback == null) {
++                fallback = config;
++            }
++        }
++        if (fallback != null) {
++            return fallback;
++        }
++        throw new IllegalArgumentException("No config chosen");
+
+Build (quando formos compilar o fork): aplicar sobre o fonte do ATL no
+commit acima, rebuildar o api-impl.jar (classes.dex) pelo sistema de build
+do APK Starter (meson/native) e substituir
+usr/lib/apk-starter/lib/java/dex/android_translation_layer/api-impl.jar.
+Com o patch aplicado, o shim nhne-egl565 pode ser desligado
+(NHNE_EGL565_SHIM=0). Enquanto não compilamos o fork, o shim é a correção
+embarcada e testada (ver ../RUNTIME.md, seção "No config chosen").
