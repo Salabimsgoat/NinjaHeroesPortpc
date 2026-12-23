@@ -1,0 +1,54 @@
+name: Release v0.5.0 Experimental Native
+
+# Publica a Release v0.5.0 (prerelease experimental) com os binários nativos
+# já construídos e conferidos por SHA-256. Idempotente: se a release já
+# existir, não faz nada. Não altera a Release v0.4.0.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-0.5.0.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar e conferir os assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets && cd assets
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/933266406475422/zvtksblxqj3wvc6n6ros1dx4/NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-x86_64.AppImage"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-linux-source.tar.gz "https://muse.ai/files/1296667110206185/1937917470705550/k7in7501s622jx2j2mq205k6/NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-linux-source.tar.gz"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows.zip "https://muse.ai/files/1296667110206185/29203137672719221/d21xl90hidxb4wjd0lyq5ae4/NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows.zip"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows-source.tar.gz "https://muse.ai/files/1296667110206185/1199072282657720/r37codxc0yhs0j5xo98wdzl3/NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows-source.tar.gz"
+          echo "7d4755d1c28e94e2ca70c736fbaa84612b29c5e838be24ac320d8800384e048a  NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-x86_64.AppImage" > NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-x86_64.AppImage.sha256
+          echo "4774052d46cb9a5065422cc6b8f15e3085685ac3472ffe17e3634d5d471767e8  NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-linux-source.tar.gz" > NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-linux-source.tar.gz.sha256
+          echo "ac54a20f94aea4f39c952aba5ef055ab4b7393e8fa26fc92926be5549c5b2740  NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows.zip" > NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows.zip.sha256
+          echo "eaa5b8e3ee7cfb5cc2332a89a110de671c23be133f88320486df974e43ab2646  NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows-source.tar.gz" > NinjaHeroesNewEra-0.5.0-EXPERIMENTAL-Native-windows-source.tar.gz.sha256
+          sha256sum -c *.sha256
+          ls -la
+
+      - name: Criar a Release v0.5.0 (prerelease)
+        run: |
+          set -euo pipefail
+          if gh release view v0.5.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v0.5.0 já existe; nada a fazer."
+            exit 0
+          fi
+          gh release create v0.5.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Ninja Heroes New Era 0.5.0 — EXPERIMENTAL Native (Linux + Windows)" \
+            --notes-file .github/release-notes-0.5.0.md \
+            assets/*
+          gh release view v0.5.0 --repo "$GITHUB_REPOSITORY"
