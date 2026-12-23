@@ -66,5 +66,5 @@ jobs:
               --notes-file .github/release-notes-0.5.0.md \
               assets/*
           fi
-          gh release view v0.5.0 --repo "$GITHUB_REPOSITORY" --json name,isPrerelease,isLatest,assets \
-            --jq '{name,isPrerelease,isLatest,assets:[.assets[].name]}'
+          gh release view v0.5.0 --repo "$GITHUB_REPOSITORY" --json name,isPrerelease,assets \
+            --jq '{name,isPrerelease,assets:[.assets[].name]}'
