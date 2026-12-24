@@ -8,34 +8,43 @@ patch oficial 1.1.1 → 2.6.4 do CDN do próprio jogo, como no Android.
 
 ## Downloads
 - **Linux**: `NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage`
-  (launcher preto/roxo + runtime). Rode, importe seu APK, JOGAR.
-  Tela cheia na resolução do monitor, sem entrada automática no menu.
+  Rode, importe seu APK, JOGAR. Tela cheia na resolução do monitor
+  (detector de resolução), sem entrada automática no menu.
 - **Windows**: `NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip`
   Extraia tudo numa pasta e abra `NinjaHeroesNewEra-Launcher.exe`.
 - **Fontes**: `NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz`
 - Hashes em `SHA256SUMS.txt`.
 
-## Provado (VM Xvfb 1366×768, servidor oficial)
-Boot → patch oficial 281 MB → `checkClientVersion` 200 → tela de
-login → digitar conta/senha (senha mascarada) → criar conta → lista
-de servidores → PLAY → websocket do jogo → batalha de história
-(Jiraiya × Tobi) jogável. Login salvo entre aberturas.
-Windows: exe PE32 recompilado com tudo; sob Wine o patch baixou
-100% via WinHTTP (TLS do sistema). Gameplay no Windows real e na
-HD 3000/Niri: reteste do Yuri pendente.
+## Correções desta versão (reteste do Yuri)
+- **Windows: login não clicava / resolução bugada** — DPI
+  per-monitor v2, frame sincronizado com o client real
+  (WM_SIZE/WM_DPICHANGED/WM_GETMINMAXINFO), clique sem gate de
+  viewport (igual ao Linux), foco/foreground garantidos e launcher
+  minimizando ao jogar.
+- **Detector de resolução** nos dois sistemas: detecta o monitor
+  (EnumDisplaySettings/XRandR), design 1280×720 com escala uniforme
+  sem distorção em qualquer resolução (1366×768, 1920×1080, 4:3…).
+- **Linux: tela preta na HD 3000/Niri** — AppImage não embute mais a
+  pilha gráfica do host (libgbm/wayland/decor/libstdc++…), launcher
+  via XWayland no Wayland, splash roxo com barra durante o patch,
+  fullscreen EWMH sem XRandR/override-redirect, fallback de
+  FBConfig e log em arquivo — nunca preto mudo.
+- **Dados corrompidos por CRLF**: `A1` (versão do patch) acumulava
+  `\r` a cada boot no Windows e quebrava a checagem de patch;
+  leitura/gravação corrigidas e valor antigo se auto-cura.
+- **Patch não estoura mais memória**: extração do zip de 281 MB
+  em streaming (antes carregava tudo na RAM e crashava no
+  processo 32-bit).
+- **Mouse preso no Linux** (fullscreen X11): cursor não é mais
+  capturado/recentrado; clique chega onde você clica.
+- Base da integração anterior: crash do campo de texto do login,
+  crash do curl após checkClientVersion, patch Windows via WinHTTP
+  (TLS do sistema), WebSocket atrás de proxy, áudio/F1/ESC/foco.
 
-## Correções desta integração
-- Crash `CCEditBox::create` ao montar o login (Linux sem impl de
-  EditBox): campo de texto desktop inline nos dois sistemas.
-- Crash em `curl_easy_cleanup` após o checkClientVersion:
-  `CURLINFO_RESPONSE_CODE` escrevia `long` num `int*`.
-- Patch no Windows via WinHTTP (libcurl antiga não negociava TLS
-  com o CDN; redirect http→https morria com erro 35).
-- WebSocket respeita `http_proxy` (CONNECT com auth, HTTP/1.1 200).
-- Bindings Win32: `JS_AlreadyHasOwnProperty` (build fechando).
-- Gameplay: pump fora da cena, ESC/F1, foco/alt-tab, áudio, saída limpa.
-- Login: conta própria/FAST do próprio jogo; Facebook OAuth com
-  `fbconnect://` usando o app id lido do seu APK; Google exige
-  cliente OAuth Desktop configurado (sem contornar autenticação).
+## Provado (VM Xvfb 1366×768 + Wine, servidor oficial)
+Launcher → importar APK → patch oficial → login clicável
+(digitar/máscara) → conta → Server → PLAY → batalha, nos dois
+sistemas, com screenshots de cada marco. Windows real e
+HD 3000/Niri: reteste do Yuri é o juiz final.
 
 A 0.4.0 (Linux, tradução ARM) continua intacta como versão anterior.
