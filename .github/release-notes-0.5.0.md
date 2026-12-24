@@ -81,3 +81,26 @@ A 0.4.0 (Linux, tradução ARM) continua intacta como versão anterior.
     `mesa/THIRD-PARTY-NOTICES.txt`) só pra este jogo. Com driver bom,
     usa o OpenGL do sistema e o fallback fica desligado.
 - Zip maior (+~18 MB) por causa do Mesa. Linux/AppImage intacto.
+
+## Correção Windows — sem "EXPERIMENTAL", trava de abertura e texturas/viewport
+- O exe do jogo no zip agora se chama
+  `NinjaHeroesNewEra-0.5.0-Stable-Native.exe` (sem EXPERIMENTAL) e o
+  `README-EXPERIMENTAL.txt` saiu do pacote.
+- **Abra pelo `NinjaHeroesNewEra-Launcher.exe`.** Se abrir o exe do
+  jogo direto, ele não cai mais no erro de OpenGL: ele relança o
+  launcher da mesma pasta sozinho (e, se não achar o launcher, mostra
+  o aviso "Abra pelo NinjaHeroesNewEra-Launcher.exe"). Quem prepara
+  import do APK e o fallback OpenGL Mesa é o launcher.
+- **Texturas/viewport da vila**: a design resolution do Windows era
+  1280×720, mas o jogo foi desenhado em 1136×640 — a vila ocupava só
+  ~83% da altura (faixa preta embaixo, ícones cortados na direita,
+  balões vazios). Agora o Windows usa 1136×640 (FixedHeight, escala
+  uniforme): mapa, chat e ícones preenchem a tela sem distorcer.
+  Linux/AppImage intacto.
+- Fallback Mesa mais robusto: um `opengl32.dll` antigo solto na pasta
+  (sem marcador nosso) não bloqueia mais o fallback em silêncio —
+  ele é guardado como `opengl32.dll.bak-nh` e o Mesa é ativado.
+- Provado em Wine/Xvfb: abertura direta relança o launcher
+  (screenshot), launcher → JOGAR com fallback Mesa → jogo em
+  design 1139×640 tela cheia. Vila no Windows real: reteste do Yuri
+  é o juiz (no Wine a entrada no server travou no proxy da VM).
