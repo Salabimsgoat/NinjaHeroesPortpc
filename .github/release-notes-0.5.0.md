@@ -16,6 +16,12 @@ patch oficial 1.1.1 → 2.6.4 do CDN do próprio jogo, como no Android.
 - Hashes em `SHA256SUMS.txt`.
 
 ## Correções desta versão (reteste do Yuri)
+- **Linux: launcher fechava com erro 127 (libapparmor.so.1)** — o
+  SDL2 embutido arrastava libpulse→libapparmor, inexistente no
+  CachyOS/Arch. Agora o launcher usa SDL2 estático mínimo (só
+  vídeo X11/XWayland, sem PulseAudio/Wayland/libdecor/libXss);
+  do host só vêm glibc, libstdc++, GL do driver e ALSA. Cliente
+  X11 viaja no AppImage. Trava no build impede a regressão.
 - **Windows: login não clicava / resolução bugada** — DPI
   per-monitor v2, frame sincronizado com o client real
   (WM_SIZE/WM_DPICHANGED/WM_GETMINMAXINFO), clique sem gate de
