@@ -54,3 +54,20 @@ sistemas, com screenshots de cada marco. Windows real e
 HD 3000/Niri: reteste do Yuri é o juiz final.
 
 A 0.4.0 (Linux, tradução ARM) continua intacta como versão anterior.
+
+## Correção Windows — caía direto no server sem conta / spinner infinito
+- Sessão salva herdada da experimental (mesma pasta de dados) fazia o
+  jogo pular o login e travar no PLAY. Agora: na primeira abertura
+  desta versão a sessão antiga é quarentenada (sem apagar) e abre no
+  login; sessão inválida/adulterada é descartada antes do jogo.
+- Sem spinner infinito: timeout de conexão do WebSocket (20 s) e
+  watchdog com tela de recuperação (**Limpar login e voltar** /
+  **Tentar de novo**) se o server não responder.
+- Launcher: **CONFIGURACOES > Trocar conta / limpar login** apaga só
+  o login salvo (patch/assets ficam).
+- Reimportar o APK reaplica o patch corretamente; manifesto
+  PerMonitorV2, ícone/VERSIONINFO e janela do launcher limitada à
+  área útil da tela.
+- Provado em Wine/Xvfb com cliques reais (dados limpos, sessão
+  herdada e sessão adulterada até a batalha). Windows real: reteste
+  do Yuri é o juiz — Wine não prova o hardware dele.
