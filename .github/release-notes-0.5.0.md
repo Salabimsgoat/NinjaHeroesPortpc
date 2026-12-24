@@ -71,3 +71,13 @@ A 0.4.0 (Linux, tradução ARM) continua intacta como versão anterior.
 - Provado em Wine/Xvfb com cliques reais (dados limpos, sessão
   herdada e sessão adulterada até a batalha). Windows real: reteste
   do Yuri é o juiz — Wine não prova o hardware dele.
+
+## Correção Windows — "OpenGL 1.5 or higher / atualize seus drivers"
+- No Windows 11 sem driver OpenGL da Intel (HD 3000 cai no genérico
+    Microsoft 1.1), o jogo abortava pedindo OpenGL 1.5+.
+- Agora o launcher testa o OpenGL do sistema antes de abrir: se for
+    < 2.0 ou genérico, ativa sozinho o fallback Mesa llvmpipe
+    (pasta `mesa/`, software, licenças em
+    `mesa/THIRD-PARTY-NOTICES.txt`) só pra este jogo. Com driver bom,
+    usa o OpenGL do sistema e o fallback fica desligado.
+- Zip maior (+~18 MB) por causa do Mesa. Linux/AppImage intacto.
