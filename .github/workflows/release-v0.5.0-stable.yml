@@ -1,10 +1,5 @@
 name: Release v0.5.0 Stable Native
 
-# Atualiza a Release v0.5.0 Stable corrigida (fix rc=127 libapparmor): substitui os assets,
-# troca titulo/notas, tira pre-release e marca latest.
-# Idempotente. Nao altera a Release v0.4.0.
-# URLs do armazenamento Muse (validas ate 2026-12-26).
-
 on:
   push:
     branches: [main]
@@ -28,10 +23,10 @@ jobs:
           set -euo pipefail
           mkdir -p assets && cd assets
           curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/1878116443316185/xpf9vtwgjqebnmynt5pw3845/NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage"
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/2712182382577060/82vgtxuh5j8o1d56mv166oak/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/1168946832564782/0ma5br74mx92o3w79xrsli9z/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
           curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz "https://muse.ai/files/1296667110206185/1915945659431100/ek8hizkf0hibhilnvh03mwmf/NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz"
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/1194443099755637/4nwsc37uy7qgn45b37nh7p2r/SHA256SUMS.txt"
-          echo "3abe97bebe0e8ac507d5f6b7282aeacdfda0ab4a5de2df20cbd4c152e0ce9169  SHA256SUMS.txt" | sha256sum -c -
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/1847015419896028/65t7vs7zajmjt8s50gyykzxb/SHA256SUMS.txt"
+          echo "20a9ca7cf6ad4b38073380884e5f028db18b338916b1206f7532fbfd13589580  SHA256SUMS.txt" | sha256sum -c -
           sha256sum -c SHA256SUMS.txt
           ls -la
 
