@@ -1,9 +1,9 @@
 name: Release v0.5.0 Stable Native
 
-# Promove a Release v0.5.0 (prerelease experimental) para Stable:
-# apaga os assets experimentais, sobe os Stable + SHA256SUMS.txt,
-# troca titulo/notas, tira o pre-release e marca latest.
+# Atualiza a Release v0.5.0 Stable corrigida: substitui os assets,
+# troca titulo/notas, tira pre-release e marca latest.
 # Idempotente. Nao altera a Release v0.4.0.
+# URLs do armazenamento Muse (validas ate 2026-12-26).
 
 on:
   push:
@@ -23,29 +23,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Baixar e conferir os assets Stable
+      - name: Baixar e conferir os assets Stable corrigidos
         run: |
           set -euo pipefail
           mkdir -p assets && cd assets
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/2529191300941973/oi5uigh2w7x3xf8hhij61hje/NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage"
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/1142868771705190/5s3ahh9eyly5orirmnipzdt2/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz "https://muse.ai/files/1296667110206185/1704113447882351/0um5mkk8natuhn3vk0nmi7wy/NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz"
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/1494975799455573/jbfykfuogrdj1fkbdiymnjlf/SHA256SUMS.txt"
-          echo "2f87ff09f7138d144c100a0e8bca9da3159e8c0aca98c942bb72f6b977b565d6  SHA256SUMS.txt" | sha256sum -c -
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/1864513171359968/01poi2qpkatt6fpiea82yxjt/NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/4442803369365765/pkp3rekguths6r0omw1hjd40/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz "https://muse.ai/files/1296667110206185/1386856586780220/l8ygqh5nct60tnfkdeu6js1i/NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/1716142753347388/6u1nompla1pjw0bkwldhgfs6/SHA256SUMS.txt"
+          echo "2df946b7a06de9b368664e893cacaa5002b9c46eb483f7246c54a5cb6f94dd1a  SHA256SUMS.txt" | sha256sum -c -
           sha256sum -c SHA256SUMS.txt
           ls -la
 
-      - name: Promover v0.5.0 para Stable (sem mexer na v0.4.0)
+      - name: Atualizar v0.5.0 Stable (sem mexer na v0.4.0)
         run: |
           set -euo pipefail
           TITLE="Ninja Heroes New Era 0.5.0 Stable — Native (Linux + Windows)"
           if gh release view v0.5.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release v0.5.0 existe; removendo assets experimentais..."
             gh release view v0.5.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > /tmp/assets-atuais.txt
             while IFS= read -r asset; do
               case "$asset" in
                 NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage|NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip|NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz|SHA256SUMS.txt)
-                  echo "mantendo $asset" ;;
+                  echo "mantendo/substituindo $asset" ;;
                 *)
                   echo "apagando $asset"
                   gh release delete-asset v0.5.0 "$asset" --repo "$GITHUB_REPOSITORY" --yes ;;
