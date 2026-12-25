@@ -22,11 +22,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets && cd assets
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/1878116443316185/xpf9vtwgjqebnmynt5pw3845/NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage"
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/1212729044644119/jziiyujudtt4k0fkev4gglfk/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
-          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz "https://muse.ai/files/1296667110206185/1915945659431100/ek8hizkf0hibhilnvh03mwmf/NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz"
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/2551474445343820/royhstqdwcacqjdhi9mvcp75/SHA256SUMS.txt"
-          echo "b0f297f53aa71c4b6962ed2727495e750ea03a209e6928b4d5771638e91846cd  SHA256SUMS.txt" | sha256sum -c -
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage "https://muse.ai/files/1296667110206185/1906623737362499/o1u98kh4dth3nlq0t5ru8i1e/NinjaHeroesNewEra-0.5.0-Stable-Native-x86_64.AppImage"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip "https://muse.ai/files/1296667110206185/2103206610308256/sb4janpffelfz9vdvqwe364m/NinjaHeroesNewEra-0.5.0-Stable-Native-windows.zip"
+          curl -fL --retry 3 -o NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz "https://muse.ai/files/1296667110206185/2095913207786169/6qefom5n77aha557jdc2hpj7/NinjaHeroesNewEra-0.5.0-Stable-Native-source.tar.gz"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1296667110206185/2267362360859685/ghijhf804hsj9wv3rlf0aymi/SHA256SUMS.txt"
+          echo "136aefae9413989df1ddc2f68efafe3c9701ea740ca46d1abb77f076e1cfa957  SHA256SUMS.txt" | sha256sum -c -
           sha256sum -c SHA256SUMS.txt
           ls -la
 
