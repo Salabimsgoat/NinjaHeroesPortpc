@@ -104,3 +104,36 @@ A 0.4.0 (Linux, tradução ARM) continua intacta como versão anterior.
   (screenshot), launcher → JOGAR com fallback Mesa → jogo em
   design 1139×640 tela cheia. Vila no Windows real: reteste do Yuri
   é o juiz (no Wine a entrada no server travou no proxy da VM).
+
+
+## Correção Windows — texturas/personagens da vila não apareciam
+- **Loaders assíncronos perdiam o sinal de acordar** (textura e
+  armature/personagem): a thread de carga dormia numa condição com o
+  mutex errado e o sinal podia se perder — o item ficava na fila e o
+  personagem nunca aparecia. Condição corrigida (mutex da fila +
+  predicate), sinal sob o mutex, nos dois loaders e no HttpClient.
+- **Drenagem 1 item/frame** virou até 8 itens ou ~8 ms/frame: no
+  Mesa llvmpipe a poucos fps, dezenas de texturas levavam segundos.
+- **Falha honesta**: decode/upload que falha agora avisa quem pediu
+  (antes o callback sumia e vazava), não cacheia textura quebrada
+  (dá pra retentar) e loga `[NH-tex] FALHOU arquivo LxA motivo`.
+  Upload GL confere `glGetError` (OOM no llvmpipe não vira mais
+  textura invisível cacheada pra sempre).
+- **Memória**: exe agora é large-address-aware (processo 32-bit usa
+  até ~4 GB de espaço de endereçamento no Windows 64-bit, em vez de
+  2 GB) — atlas 2048×2048 no llvmpipe respira.
+- **Overlay falso "Não entrou no server" sobre a vila**: o wrapper
+  do WebSocket nunca instalava (global somente-leitura; a atribuição
+  falhava em silêncio), então o watchdog de 90 s nunca cancelava.
+  Agora instala via `defineProperty`, cancela na primeira mensagem
+  e nunca mostra overlay depois de entrar no jogo.
+- Log de boot com vendor/renderer/versão OpenGL e limite de textura
+  (`[NH-GL] ... maxTexture=...`) pra diagnóstico.
+- Provado em Wine/Xvfb 1366×768 com fallback Mesa llvmpipe forçado
+  (condição do Yuri): launcher → JOGAR → PLAY → vila tela cheia sem
+  faixa, ícones/chat inteiros, diálogo com personagem (Sakura)
+  aparecendo, sem overlay falso; estresse do loader com a
+  pthreadVCE2 do pacote: 20.000/20.000 callbacks, 0 perdidos.
+  NPCs específicos da vila nível 14: só o reteste no Windows real
+  confirma (a conta de teste é nível 1, sem esses NPCs).
+  Linux/AppImage e 0.4.0 intactos.
